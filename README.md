@@ -4,9 +4,9 @@
 (`libicu-dev` в Ubuntu).
 
 ~~~sh
-cmake -S . -B build
-cmake --build build
-./build/phonebook-cli
+cmake -S . -B build-cli -DPHONEBOOK_BUILD_GUI=OFF
+cmake --build build-cli
+./build-cli/phonebook-cli
 ~~~
 
 Консоль сохраняет записи в `contacts.txt` в текущем каталоге. При необходимости
@@ -22,3 +22,34 @@ cmake --build build
 контакт, у которого в полях есть оба фрагмента, независимо от регистра букв.
 
 [Устройство программы](docs/design.md)
+
+## Графическая версия
+
+Для Qt-версии установите `qt6-base-dev` и `libqt6sql6-psql` в Ubuntu.
+Обе программы собираются из одного каталога. Для сборки только консоли
+используйте `-DPHONEBOOK_BUILD_GUI=OFF` при вызове CMake.
+
+~~~sh
+cmake -S . -B build
+cmake --build build
+./build/phonebook
+~~~
+
+По умолчанию графическая версия открывает тот же `contacts.txt`, что и консоль.
+Путь можно указать через `./build/phonebook --file другой-файл.txt`.
+Щелчок по заголовку меняет поле сортировки, повторный щелчок меняет её направление.
+Двойной щелчок по строке открывает контакт для редактирования.
+
+### PostgreSQL
+
+Создайте пустую базу `phonebook` и дайте пользователю подключения права на создание
+таблиц в её схеме. Программа создаст таблицы контактов и номеров при первом запуске.
+
+~~~sh
+PGHOST=localhost PGPORT=5432 PGDATABASE=phonebook PGUSER=имя_пользователя ./build/phonebook --postgres
+~~~
+
+Если сервер требует пароль, заранее задайте `PGPASSWORD` или используйте
+`~/.pgpass`. Файл и база хранят независимые наборы контактов.
+
+[Отчёт по заданию](docs/report.md)

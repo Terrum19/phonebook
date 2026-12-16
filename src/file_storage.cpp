@@ -1,6 +1,7 @@
 #include "file_storage.h"
 
 #include <algorithm>
+#include <cstdlib>
 #include <fstream>
 #include <iomanip>
 #include <limits>
@@ -94,11 +95,11 @@ bool FileStorage::remove(ContactId id)
 FileStorage::Contents FileStorage::read() const
 {
     Contents contents;
+    if (!std::filesystem::exists(path_)) {
+        return contents;
+    }
     std::ifstream input(path_);
     if (!input) {
-        if (!std::filesystem::exists(path_)) {
-            return contents;
-        }
         throw std::runtime_error("Не удалось открыть " + path_.string());
     }
 
