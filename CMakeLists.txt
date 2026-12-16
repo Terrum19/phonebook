@@ -17,3 +17,16 @@ target_link_libraries(phonebook_core PRIVATE ICU::uc ICU::i18n)
 
 add_executable(phonebook-cli src/cli.cpp)
 target_link_libraries(phonebook-cli PRIVATE phonebook_core)
+
+option(PHONEBOOK_BUILD_GUI "Build the Qt phonebook" ON)
+if(PHONEBOOK_BUILD_GUI)
+    find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets Sql)
+
+    add_executable(phonebook
+        src/qt/main.cpp
+        src/qt/main_window.cpp
+        src/qt/contact_dialog.cpp
+        src/qt/postgres_storage.cpp
+    )
+    target_link_libraries(phonebook PRIVATE phonebook_core Qt6::Widgets Qt6::Sql)
+endif()
